@@ -1,0 +1,337 @@
+"""Initial games, multi-platform official sources, and curated news seed data."""
+
+from database import create_game, create_source, get_conn, list_sources, upsert_news_items
+
+
+INITIAL_GAMES = [
+    {
+        "slug": "genshin",
+        "name": "原神",
+        "english_name": "Genshin Impact",
+        "developer": "米哈游",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/genshin-icon.jpg",
+        "banner_url": "",
+        "accent_color": "#60A5FA",
+        "tags": ["开放世界", "RPG", "多端"],
+    },
+    {
+        "slug": "starrail",
+        "name": "崩坏：星穹铁道",
+        "english_name": "Honkai: Star Rail",
+        "developer": "米哈游",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/starrail-icon.jpg",
+        "banner_url": "",
+        "accent_color": "#818CF8",
+        "tags": ["回合制", "银河冒险"],
+    },
+    {
+        "slug": "zzz",
+        "name": "绝区零",
+        "english_name": "Zenless Zone Zero",
+        "developer": "米哈游",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/zzz-icon.jpg",
+        "banner_url": "",
+        "accent_color": "#F472B6",
+        "tags": ["都市动作", "ACT"],
+    },
+    {
+        "slug": "wukong",
+        "name": "黑神话：悟空",
+        "english_name": "Black Myth: Wukong",
+        "developer": "游戏科学",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/wukong-icon.jpg",
+        "banner_url": "/assets/games/wukong-banner.jpg",
+        "accent_color": "#38BDF8",
+        "tags": ["单机动作", "Steam"],
+    },
+    {
+        "slug": "wuthering",
+        "name": "鸣潮",
+        "english_name": "Wuthering Waves",
+        "developer": "库洛游戏",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/wuthering-icon.jpg",
+        "banner_url": "",
+        "accent_color": "#7DD3FC",
+        "tags": ["开放世界", "动作"],
+    },
+    {
+        "slug": "arknights",
+        "name": "明日方舟",
+        "english_name": "Arknights",
+        "developer": "鹰角网络",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/arknights-icon.jpg",
+        "banner_url": "",
+        "accent_color": "#93C5FD",
+        "tags": ["策略塔防", "二次元"],
+    },
+    {
+        "slug": "honor",
+        "name": "王者荣耀",
+        "english_name": "Honor of Kings",
+        "developer": "天美工作室群",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/honor-icon.jpg",
+        "banner_url": "",
+        "accent_color": "#F9A8D4",
+        "tags": ["MOBA", "电竞赛事"],
+    },
+    {
+        "slug": "mh_wilds",
+        "name": "怪物猎人：荒野",
+        "english_name": "Monster Hunter Wilds",
+        "developer": "Capcom",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/mh_wilds-icon.jpg",
+        "banner_url": "/assets/games/mh_wilds-banner.jpg",
+        "accent_color": "#67E8F9",
+        "tags": ["共斗狩猎", "Steam"],
+    },
+    {
+        "slug": "eldenring",
+        "name": "艾尔登法环",
+        "english_name": "ELDEN RING",
+        "developer": "FromSoftware",
+        "icon_emoji": "",
+        "icon_url": "/assets/games/eldenring-icon.jpg",
+        "banner_url": "/assets/games/eldenring-banner.jpg",
+        "accent_color": "#A5B4FC",
+        "tags": ["魂系动作", "Steam"],
+    },
+]
+
+
+INITIAL_SOURCES = [
+    # Live real-time official APIs
+    {
+        "game_slug": "genshin",
+        "platform": "官方网站",
+        "source_name": "原神游戏内官方公告 API",
+        "collector_type": "mihoyo_ann",
+        "config": {
+            "api_url": "https://hk4e-ann-api.mihoyo.com/common/hk4e_cn/announcement/api/getAnnList?game=hk4e&game_biz=hk4e_cn&lang=zh-cn&bundle_id=hk4e_cn&platform=pc&region=cn_gf01&level=55&uid=100000000",
+            "content_url": "https://hk4e-ann-api.mihoyo.com/common/hk4e_cn/announcement/api/getAnnContent?game=hk4e&game_biz=hk4e_cn&lang=zh-cn&bundle_id=hk4e_cn&platform=pc&region=cn_gf01&level=55&uid=100000000",
+        },
+        "official_url": "https://ys.mihoyo.com/main/news",
+    },
+    {
+        "game_slug": "starrail",
+        "platform": "官方网站",
+        "source_name": "星穹铁道官方公告 API",
+        "collector_type": "mihoyo_ann",
+        "config": {
+            "api_url": "https://hkrpg-ann-api.mihoyo.com/common/hkrpg_cn/announcement/api/getAnnList?game=hkrpg&game_biz=hkrpg_cn&lang=zh-cn&bundle_id=hkrpg_cn&platform=pc&region=prod_gf_cn&level=55&uid=100000000",
+            "content_url": "https://hkrpg-ann-api.mihoyo.com/common/hkrpg_cn/announcement/api/getAnnContent?game=hkrpg&game_biz=hkrpg_cn&lang=zh-cn&bundle_id=hkrpg_cn&platform=pc&region=prod_gf_cn&level=55&uid=100000000",
+        },
+        "official_url": "https://sr.mihoyo.com/news",
+    },
+    {
+        "game_slug": "zzz",
+        "platform": "官方网站",
+        "source_name": "绝区零官方公告 API",
+        "collector_type": "mihoyo_ann",
+        "config": {
+            "api_url": "https://announcement-api.mihoyo.com/common/nap_cn/announcement/api/getAnnList?game=nap&game_biz=nap_cn&lang=zh-cn&bundle_id=nap_cn&platform=pc&region=prod_gf_cn&level=55&uid=100000000",
+            "content_url": "https://announcement-api.mihoyo.com/common/nap_cn/announcement/api/getAnnContent?game=nap&game_biz=nap_cn&lang=zh-cn&bundle_id=nap_cn&platform=pc&region=prod_gf_cn&level=55&uid=100000000",
+        },
+        "official_url": "https://zzz.mihoyo.com/news",
+    },
+    {
+        "game_slug": "wukong",
+        "platform": "Steam",
+        "source_name": "黑神话：悟空 Steam 官方新闻",
+        "collector_type": "steam",
+        "config": {"appid": 2358720, "language": "schinese", "count": 8},
+        "official_url": "https://store.steampowered.com/news/app/2358720",
+    },
+    {
+        "game_slug": "mh_wilds",
+        "platform": "Steam",
+        "source_name": "怪物猎人：荒野 Steam 官方新闻",
+        "collector_type": "steam",
+        "config": {"appid": 2246340, "language": "schinese", "count": 8},
+        "official_url": "https://store.steampowered.com/news/app/2246340",
+    },
+    {
+        "game_slug": "eldenring",
+        "platform": "Steam",
+        "source_name": "艾尔登法环 Steam 官方新闻",
+        "collector_type": "steam",
+        "config": {"appid": 1245620, "language": "schinese", "count": 6},
+        "official_url": "https://store.steampowered.com/news/app/1245620",
+    },
+    # Multi-platform curated official sources (extensible to RSS/Bilibili/Weibo adapters later)
+    {
+        "game_slug": "wuthering",
+        "platform": "Bilibili",
+        "source_name": "鸣潮官方 B站动态",
+        "collector_type": "curated",
+        "config": {"uid": "1986104022"},
+        "official_url": "https://space.bilibili.com/1986104022/dynamic",
+    },
+    {
+        "game_slug": "arknights",
+        "platform": "微博",
+        "source_name": "明日方舟 Arknights 官方微博",
+        "collector_type": "curated",
+        "config": {},
+        "official_url": "https://weibo.com/arknights",
+    },
+    {
+        "game_slug": "honor",
+        "platform": "TapTap",
+        "source_name": "王者荣耀 TapTap 官方社区",
+        "collector_type": "curated",
+        "config": {},
+        "official_url": "https://www.taptap.cn/app/2301",
+    },
+    {
+        "game_slug": "genshin",
+        "platform": "Bilibili",
+        "source_name": "原神官方 B站频道",
+        "collector_type": "curated",
+        "config": {"uid": "401742377"},
+        "official_url": "https://space.bilibili.com/401742377/dynamic",
+    },
+    {
+        "game_slug": "wukong",
+        "platform": "小黑盒",
+        "source_name": "黑神话官方小黑盒阵地",
+        "collector_type": "curated",
+        "config": {},
+        "official_url": "https://www.xiaoheihe.cn",
+    },
+    {
+        "game_slug": "starrail",
+        "platform": "X / YouTube",
+        "source_name": "Honkai: Star Rail Global Official",
+        "collector_type": "curated",
+        "config": {},
+        "official_url": "https://www.youtube.com/@HonkaiStarRail",
+    },
+]
+
+
+def ensure_seed_data() -> None:
+    """Populate initial games, sources, and baseline curated items if database is empty."""
+    for game in INITIAL_GAMES:
+        create_game(**game)
+
+    existing_sources = list_sources()
+    if not existing_sources:
+        for src in INITIAL_SOURCES:
+            create_source(
+                game_slug=src["game_slug"],
+                platform=src["platform"],
+                source_name=src["source_name"],
+                collector_type=src["collector_type"],
+                config=src["config"],
+                official_url=src["official_url"],
+                enabled=True,
+            )
+
+    with get_conn() as conn:
+        news_count = conn.execute("SELECT COUNT(*) FROM news_items").fetchone()[0]
+
+    if news_count == 0:
+        sources_by_key = {
+            (s["game_slug"], s["platform"]): s["id"] for s in list_sources()
+        }
+        curated_items = [
+            {
+                "external_id": "curated-wuthering-bili-1",
+                "game_slug": "wuthering",
+                "platform": "Bilibili",
+                "source_id": sources_by_key[("wuthering", "Bilibili")],
+                "title": "《鸣潮》新版本前瞻特别通讯回顾：全新共鸣者档案与声骸系统优化",
+                "summary": "鸣潮官方在 Bilibili 发布最新前瞻通讯图文总结，公布全新五星共鸣者战斗实机演示、新地图探索机制及养成减负优化说明。",
+                "content": "鸣潮项目组于 Bilibili 官方账号发布最新前瞻特别通讯图文汇总：\n1. 全新五星共鸣者实机展示与技能机制解析；\n2. 声骸图鉴与批量调谐体验优化即将实装；\n3. 前瞻兑换码福利与限时登录活动同步开启。\n（提示：如需自动实时同步 Bilibili 动态，可在「数据源管理」中接入自建或第三方 RSSHub 路由。）",
+                "cover_image": "",
+                "original_url": "https://space.bilibili.com/1986104022/dynamic",
+                "category": "版本更新",
+                "is_official": True,
+                "is_pinned": False,
+                "published_at": "2026-12-12 19:30:00",
+            },
+            {
+                "external_id": "curated-arknights-weibo-1",
+                "game_slug": "arknights",
+                "platform": "微博",
+                "source_id": sources_by_key[("arknights", "微博")],
+                "title": "【明日方舟】SideStory 限时活动预告 & 全新干员「档案公开」",
+                "summary": "明日方舟官方微博发布最新 SideStory 主题活动先导 PV 与新干员技能介绍，同步公开全新主题家具与活动奖励干员。",
+                "content": "明日方舟官方微博最新情报速递：\n• SideStory 全新剧情关卡即将开放，完成活动任务可获取活动专属干员及养成素材；\n• 新增干员精二立绘与天赋技能前瞻已公开；\n• 集成战略主题更新与基建快捷换班优化正在推进中。",
+                "cover_image": "",
+                "original_url": "https://weibo.com/arknights",
+                "category": "新角色/内容",
+                "is_official": True,
+                "is_pinned": False,
+                "published_at": "2026-12-11 16:00:00",
+            },
+            {
+                "external_id": "curated-honor-tap-1",
+                "game_slug": "honor",
+                "platform": "TapTap",
+                "source_id": sources_by_key[("honor", "TapTap")],
+                "title": "《王者荣耀》KPL 年度总决赛赛程公布暨版本平衡性调整公告",
+                "summary": "王者荣耀 TapTap 官方号公布职业联赛年度总决赛对阵赛程，并同步说明近期打野位与发育路英雄的平衡性调整思路。",
+                "content": "王者荣耀官方于 TapTap 社区发布赛事与平衡性双周简报：\n1. 年度总决赛淘汰赛阶段赛程及观赛福利活动公开；\n2. 针对当前版本前中期节奏，对部分高热度英雄技能冷却及装备合成路径进行微调；\n3. 巅峰赛匹配机制与对局举报反馈体验持续优化。",
+                "cover_image": "",
+                "original_url": "https://www.taptap.cn/app/2301",
+                "category": "赛事资讯",
+                "is_official": True,
+                "is_pinned": False,
+                "published_at": "2026-12-10 18:20:00",
+            },
+            {
+                "external_id": "curated-genshin-bili-1",
+                "game_slug": "genshin",
+                "platform": "Bilibili",
+                "source_id": sources_by_key[("genshin", "Bilibili")],
+                "title": "《原神》角色主题音乐会与开发组座谈会纪要：圣遗物预设方案优化",
+                "summary": "原神 B站官方号发布最新一期开发组座谈会内容，重点回应旅行者关心的圣遗物筛选、尘歌壶负荷提升与好友列表交互改进。",
+                "content": "原神开发组在 Bilibili 官方动态发布最新一期研发答疑：\n• 圣遗物筛选与自动锁定方案进一步简化，支持按角色推荐词条一键标记；\n• 多人联机秘境结算流程提速；\n• 音乐会精选曲目官方录制版已上线各大平台。",
+                "cover_image": "",
+                "original_url": "https://space.bilibili.com/401742377/dynamic",
+                "category": "官方公告",
+                "is_official": True,
+                "is_pinned": False,
+                "published_at": "2026-12-09 12:00:00",
+            },
+            {
+                "external_id": "curated-wukong-heybox-1",
+                "game_slug": "wukong",
+                "platform": "小黑盒",
+                "source_id": sources_by_key[("wukong", "小黑盒")],
+                "title": "《黑神话：悟空》社区挑战赛与官方周边典藏系列上线公告",
+                "summary": "游戏科学官方在小黑盒发布挑战模式竞速活动规则，并同步公开最新官方美术设定集与周边发货进度说明。",
+                "content": "游戏科学团队于小黑盒社区发布官方公告：\n1. 连战玩法与禁字法挑战社区专题开启；\n2. 针对近期玩家反馈的部分显卡驱动兼容性问题已完成定位；\n3. 官方授权艺术设定集第一批次已陆续发出。",
+                "cover_image": "",
+                "original_url": "https://www.xiaoheihe.cn",
+                "category": "活动公告",
+                "is_official": True,
+                "is_pinned": False,
+                "published_at": "2026-12-08 15:10:00",
+            },
+            {
+                "external_id": "curated-starrail-yt-1",
+                "game_slug": "starrail",
+                "platform": "X / YouTube",
+                "source_id": sources_by_key[("starrail", "X / YouTube")],
+                "title": "Honkai: Star Rail — Myriad Celestia Trailer & Developer Radio Summary",
+                "summary": "星穹铁道海外官方频道（YouTube / X）公开全新千星纪游 PV 与全球玩家创意征集大赛获奖名单。",
+                "content": "Honkai: Star Rail Global Official Channel Update:\n• New Myriad Celestia Trailer premiered globally with multilingual subtitles.\n• Hoyofair & creator showcase winners announced across X and YouTube.\n• Upcoming version quality-of-life improvements previewed.",
+                "cover_image": "",
+                "original_url": "https://www.youtube.com/@HonkaiStarRail",
+                "category": "新角色/内容",
+                "is_official": True,
+                "is_pinned": False,
+                "published_at": "2026-12-07 20:00:00",
+            },
+        ]
+        upsert_news_items(curated_items)
